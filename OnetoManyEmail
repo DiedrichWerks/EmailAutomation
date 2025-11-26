@@ -1,0 +1,51 @@
+import win32com.client as win32
+
+SENDER_EMAIL = "Your email"  
+
+USER_DATA = {
+    'Jeff@amazon.com':'111-222-3333'
+}
+
+
+SUBJECT = "Your subject here"
+
+
+def build_body(phone_number: str) -> str:
+    return f"""
+    Your message here.
+Cole.
+"""
+
+
+def main():
+    outlook = win32.Dispatch("Outlook.Application")
+    namespace = outlook.GetNamespace("MAPI")
+
+    for recipient_email, phone in USER_DATA.items():
+        try:
+            mail = outlook.CreateItem(0)  
+            mail.To = recipient_email
+            mail.Subject = SUBJECT
+            mail.Body = build_body(phone)
+
+            if SENDER_EMAIL:
+                try:
+                    for i in range(namespace.Accounts.Count):
+                        account = namespace.Accounts.Item(i + 1)
+                        if account.SmtpAddress.lower() == SENDER_EMAIL.lower():
+                            mail._oleobj_.Invoke(
+                                64209, 0, 8, 0, account
+                            ) 
+                            break
+                except Exception as e:
+                    print(f"Warning: could not explicitly set sender account: {e}")
+            
+            mail.Send()
+            print(f"Sent verification email to {recipient_email}")
+
+        except Exception as e:
+            print(f"Failed to send to {recipient_email}: {e}")
+
+
+if __name__ == "__main__":
+    main()
