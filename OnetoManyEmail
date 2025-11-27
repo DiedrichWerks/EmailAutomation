@@ -6,11 +6,10 @@ USER_DATA = {
     'Jeff@amazon.com':'111-222-3333'
 }
 
-
 SUBJECT = "Your subject here"
 
 
-def build_body(phone_number: str) -> str:
+def build_body(phone_number):
     return f"""
     Your message here.
 Cole.
@@ -41,7 +40,7 @@ def main():
                     print(f"Warning: could not explicitly set sender account: {e}")
             
             mail.Send()
-            print(f"Sent verification email to {recipient_email}")
+            print(f"Sent email to {recipient_email}")
 
         except Exception as e:
             print(f"Failed to send to {recipient_email}: {e}")
